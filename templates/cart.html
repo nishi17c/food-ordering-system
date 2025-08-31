@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-3">Your Cart</h1>
+{% if not items %}
+  <p>Your cart is empty. <a href="{{ url_for('index') }}">Browse menu</a>.</p>
+{% else %}
+<form action="{{ url_for('update_cart') }}" method="post">
+  <table class="table align-middle">
+    <thead>
+      <tr><th>Item</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+      <tr>
+        <td>{{ it.name }}</td>
+        <td style="max-width:120px">
+          <input class="form-control" type="number" name="qty_{{ it.id }}" value="{{ it.qty }}" min="0">
+        </td>
+        <td>₹ {{ '%.2f'|format(it.price) }}</td>
+        <td>₹ {{ '%.2f'|format(it.subtotal) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th colspan="3" class="text-end">Total</th><th>₹ {{ '%.2f'|format(total) }}</th></tr>
+    </tfoot>
+  </table>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary" type="submit">Update Cart</button>
+    <button class="btn btn-success" type="button" data-bs-toggle="modal" data-bs-target="#checkoutModal">Checkout</button>
+  </div>
+</form>
+
+<!-- Checkout Modal -->
+<div class="modal fade" id="checkoutModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="{{ url_for('checkout') }}" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title">Checkout</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input required name="name" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Address</label>
+            <textarea required name="address" class="form-control"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Phone</label>
+            <input name="phone" class="form-control">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Cancel</button>
+          <button class="btn btn-success" type="submit">Place Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
